@@ -1,0 +1,16 @@
+flowchart LR
+    Client[API client] -->|Bearer token + idempotency key| API[Go REST API]
+    API -->|atomic report + outbox transaction| DB[(PostgreSQL)]
+    DB --> Relay[Outbox relay]
+    Relay -->|persistent publish + confirm| MQ[(RabbitMQ)]
+    MQ --> Queue[Durable report queue]
+    Queue --> Worker[Go worker replicas]
+    Worker -->|lock, calculate, persist| DB
+    Worker -->|retry with delay| Retry[Retry queue]
+    Retry --> Queue
+    Worker -->|permanent or exhausted| DLQ[Dead-letter queue]
+    API -->|GDP growth indicator| WB[World Bank Open Data]
+    WB -->|validated observation + provenance| DB
+    API -->|/metrics| Prom[Prometheus]
+    Worker -->|:9091/metrics| Prom
+    Prom --> Grafana[Grafana dashboard and alerts]

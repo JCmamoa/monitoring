@@ -1,0 +1,48 @@
+groups:
+  - name: dividend-platform
+    rules:
+      - alert: ReportQueueDelayed
+        expr: max(report_queue_oldest_age_seconds) > 60
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Oldest queued report exceeds 60 seconds"
+
+      - alert: QueueMetricUnavailable
+        expr: absent(report_queue_depth)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Worker queue metrics are unavailable"
+
+      - alert: ReportProcessingFailed
+        expr: sum(increase(reports_processed_total{outcome="failed"}[10m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Report processing failed"
+
+      - alert: OutboxPublicationFailures
+        expr: sum(increase(report_outbox_publish_total{outcome="failure"}[10m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "The transactional outbox cannot publish events"
+
+      - alert: WorkerUnavailable
+        expr: up{job="dividend-workers"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape the report worker"
+
+      - alert: ApiUnavailable
+        expr: up{job="dividend-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape the API"

@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant C as Client
+    participant A as Go API
+    participant P as PostgreSQL
+    participant R as Outbox relay
+    participant Q as RabbitMQ
+    participant W as Worker
+
+    C->>A: POST /v1/reports + idempotency key
+    A->>P: BEGIN; insert report + outbox
+    P-->>A: COMMIT
+    A-->>C: 202 Accepted + report ID
+    R->>P: Lock pending outbox row (SKIP LOCKED)
+    R->>Q: Publish persistent event
+    Q-->>R: Publisher confirmation
+    R->>P: Mark outbox published
+    Q->>W: Deliver report ID
+    W->>P: Lock report, calculate, persist result
+    P-->>W: COMMIT
+    W-->>Q: ACK
+    C->>A: GET /v1/reports/{id}
+    A->>P: Read status and result
+    P-->>A: done + result
+    A-->>C: 200 OK

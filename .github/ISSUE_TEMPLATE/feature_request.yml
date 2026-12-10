@@ -1,0 +1,33 @@
+name: Feature request
+description: Propose a capability or improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and user impact
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Include data provenance, failure behavior, and test expectations.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Data and security considerations
+      options:
+        - label: I have identified licensing, privacy, and security considerations for any new data source.
+          required: true
+        - label: This request does not treat scenario estimates as guaranteed investment outcomes.
+          required: true

@@ -1,0 +1,28 @@
+receivers:
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: dividend-api
+          scrape_interval: 30s
+          static_configs:
+            - targets: ["api:8080"]
+        - job_name: dividend-workers
+          scrape_interval: 30s
+          static_configs:
+            - targets: ["worker:9091"]
+
+processors:
+  batch:
+
+exporters:
+  otlphttp/newrelic:
+    endpoint: ${env:NEW_RELIC_OTLP_ENDPOINT}
+    headers:
+      api-key: ${env:NEW_RELIC_LICENSE_KEY}
+
+service:
+  pipelines:
+    metrics:
+      receivers: [prometheus]
+      processors: [batch]
+      exporters: [otlphttp/newrelic]

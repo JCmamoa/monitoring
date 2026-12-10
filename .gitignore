@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+
+/backups/
+/go.mod.
+/coverage.out
+/coverage.html
+/dividend-platform
+/platform
+*.test
+
+*.log
+.DS_Store
